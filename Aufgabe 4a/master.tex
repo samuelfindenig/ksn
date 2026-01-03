@@ -1,0 +1,51 @@
+\documentclass{article}
+\usepackage{graphicx}
+\usepackage[ngerman]{babel}
+\usepackage{float}
+
+\title{\textbf{Proof of Work}\\[0.5em]\Large  Aufgabe 4a: Mein erster Router}
+
+\author{Samuel Findenig}
+\date{\today}
+
+
+
+\begin{document}
+  
+\maketitle
+\newpage
+
+\section{Router-Template erstellen}
+\begin{enumerate}
+  \item Browse Routers (linke Leiste ganz oben) $\to$ New Template (ganz unten)
+  \item Install an appliance from the GNS3 server (recommended)
+  \item OpenWrt
+  \item Install the application on GNS3 VM (recommended)
+  \item \texttt{/usr/bin/qemu-system-x86\_64 (v9.1.3)}
+  \item 
+    \begin{enumerate}
+      \item OpenWrt Version 22.05.0
+      \item Dropdown öffnen
+      \item openwrt-23.05.0-x86-64-generic-ext4-combined.img anselektieren
+      \item Download
+      \item Konsole öffnen und ins Downloadverzeichnis navigieren (\texttt{cd Downloads})
+      \item Datei ins \texttt{/GNS3/images/QEMU}-Verzeichnis kopieren \\ (\texttt{cp openwrt-23.05.0-x86-64-generic-ext4-combined.img.gz ~/GNS3/images/QEMU})
+      \item Ins \texttt{GNS3/images/QEMU}-Verzeichnis wechseln (\texttt{cd && cd GNS3/images/QEMU})
+      \item Entpacken der Datei mittels gunzip (\texttt{gunzip openwrt-23.05.0-x86-64-generic-ext4-combined.img.gz})
+      \item Refresh
+      \item openwrt-23.05.0-x86-64-generic-ext4-combined.img anselektieren und Installation abschließen
+    \end{enumerate}
+\end{enumerate}
+
+\section{Testen}
+Router ins Workspace hinzufügen und Simulation starten. Konsole öffnen, sollte booten und schlussendlich \texttt{root@OpenWrt:/} sein.
+\begin{figure}[H]
+  \begin{center}
+    \includegraphics[width=0.8\textwidth]{Screenshot From 2025-12-30 14-37-53.png}
+  \end{center}
+  \caption{Funktionstest - Workspace und Konsole}\label{fig:}
+\end{figure}
+
+
+
+\end{document}
