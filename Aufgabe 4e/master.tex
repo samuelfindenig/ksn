@@ -1,0 +1,67 @@
+\documentclass{article}
+\usepackage{graphicx}
+\usepackage[ngerman]{babel}
+\usepackage{float}
+\usepackage{amsmath}
+
+\title{\textbf{Proof of Work}\\[0.5em]\Large Aufgabe 4e: Meine erste Firewall}
+
+\author{Samuel Findenig}
+\date{\today}
+
+\begin{document}
+  
+\maketitle
+\tableofcontents
+\newpage
+
+\section{Firewall per IP konfigurieren}
+Zum Blockieren des WANs für PC2 brauchen wir dessen IP-Adresse (\texttt{show}). Ergänzen einer neuen Regel in \texttt{/etc/config/firewall} und im Anschluss die Firewall mit \texttt{/etc/init.d/firewall reload} neu starten.
+
+\begin{verbatim}
+config rule
+  option name       Block-PC2-WAN
+  option src        lan
+  option src_ip     192.168.3.60
+  option dest       wan
+  option proto      all
+  option target     REJECT
+\end{verbatim}
+
+Diese Regel mit dem Namen Block-PC2-WAN REJECTED alle Anfragen vom LAN mit der IP 192.168.3.60 ins WAN.
+
+\subsection{Umgehen der Firewall per IP}
+Eine Firewall, die nur die IP kontrolliert, ist nicht sehr effektiv, weil diese einfach umgangen werden kann, indem die IP geändert wird\dots
+
+\begin{figure}[H]
+  \begin{center}
+    \includegraphics[width=0.95\textwidth]{Screenshot From 2026-01-01 19-17-24.png}
+  \end{center}
+  \caption{Ping ins WWW REJECTED – Ändern der IP – funktioniert}\label{fig:}
+\end{figure}
+
+\newpage
+\section{DHCP-IP für MAC zuweisen}
+Ergänzen eines neuen Hosts für den DHCP-Server. Hierdurch wird immer die gleiche IP-Adresse bei einem Gerät mit einer speziellen MAC-Adresse verwendet. 
+
+\begin{verbatim}
+config host
+  option mac  00:50:79:66:68:01
+  option ip   192.168.3.123
+\end{verbatim}
+
+\section{Firewall konfigurieren}
+Aktualisieren der Regel aus Abschnitt 1 mit der neuen IP 192.168.3.123.
+
+\begin{figure}[H]
+  \begin{center}
+    \includegraphics[width=0.95\textwidth]{Screenshot From 2026-01-01 20-00-29.png}
+  \end{center}
+  \caption{DHCP – Firewall funktioniert – Firewall umgehen}\label{fig:}
+\end{figure}
+
+\section{Umgehen einer MAC-gebundenen Firewall}
+In diesem Fall würde ich die MAC-Adresse des Netzwerkadapters ändern. 
+
+\end{document}
+
