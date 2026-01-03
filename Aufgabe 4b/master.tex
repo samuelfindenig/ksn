@@ -1,0 +1,45 @@
+
+\documentclass{article}
+\usepackage{graphicx}
+\usepackage[ngerman]{babel}
+\usepackage{float}
+
+\title{\textbf{Proof of Work}\\[0.5em]\Large  Aufgabe 4b: Mit dem Router ins Internet}
+
+\author{Samuel Findenig}
+\date{\today}
+
+
+
+\begin{document}
+  
+\maketitle
+\newpage
+
+\section{Aufbau}
+\begin{figure}[H]
+  \begin{center}
+    \includegraphics[width=0.95\textwidth]{img/Screenshot From 2025-12-30 17-06-43-1.png}
+  \end{center}
+  \caption{Simulierte Topologie}\label{fig:}
+\end{figure}
+
+
+\section{IPv4 Informationen}
+Anzeigen der IPv4 Informationen mit \texttt{ip -4 addr show}. 
+\begin{figure}[H]
+  \begin{center}
+    \includegraphics[width=0.95\textwidth]{img/Screenshot From 2025-12-30 17-07-25.png}
+  \end{center}
+  \caption{Konsole IPv4 Informationen}\label{fig:}
+\end{figure}
+
+Das Obrige bild der Comandozeile zeigt drei Interfaces
+\begin{enumerate}
+  \item \textbf{Loopback (lo)}: Das Loopback Interface ist mit der IP-Addrese 127.0.0.1/8 konfiguriert und aktive. Der State ist UNKNOWN, weill kein pysikalsicher link vorhanden ist.
+  \item \textbf{Ethernet 1 (eth1)} Das Ethernet Interface ist mit der IP-Addresse 192.168.122.14/24 konfiguriert und aktiv. Der State ist UP, weil es mit der NAT verbunden ist. 
+\item \textbf{Bridge LAN (br-lan)}: Das Bridge Interface ist mit der IP-Adresse 192.168.1.1/24 konfiguriert. Der State ist DOWN, da aktuell kein Netzwerkinterface mit der Bridge verbunden ist. 
+
+
+\end{enumerate}
+\end{document}
