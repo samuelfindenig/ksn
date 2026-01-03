@@ -1,0 +1,62 @@
+\documentclass{article}
+\usepackage{graphicx}
+\usepackage[ngerman]{babel}
+\usepackage{float}
+\usepackage{amsmath}
+
+\title{\textbf{Proof of Work}\\[0.5em]\Large Aufgabe 4d: DHCP und VLANs}
+
+\author{Samuel Findenig}
+\date{\today}
+
+\begin{document}
+  
+\maketitle
+\tableofcontents
+\newpage
+
+\section{Interfaces hinzufügen}
+Ergänzen der Interfaces eth2 und eth3 zum LAN-Interface. Im Network-Config-File in \texttt{/etc/config/}. Als Editor verwende ich vim (\texttt{/etc/config/network})
+
+\begin{figure}[H]
+  \begin{center}
+    \includegraphics[width=0.9\textwidth]{Screenshot From 2026-01-01 14-46-33.png}
+  \end{center}
+  \caption{Ergänzte Zeilen für eth2 und eth3 im Network-Config}\label{fig:}
+\end{figure}
+
+\section{DHCP-Konfiguration anpassen}
+Ändern des start und limit auf 10 und 99 sowie der Lease-Time auf 1 Stunde in der DHCP-Config in \texttt{/etc/config/}
+
+\begin{figure}[H]
+  \begin{center}
+    \includegraphics[width=0.9\textwidth]{Screenshot From 2026-01-01 14-51-24.png}
+  \end{center}
+  \caption{Geänderte Zeilen der DHCP-Config}\label{fig:}
+\end{figure}
+
+\section{IP-Adressen durch DHCP zuweisen}
+Durch \texttt{dhcp} IP-Adressen für PC1 und PC2 zuweisen und mit \texttt{save} speichern
+
+\begin{figure}[H]
+  \begin{center}
+    \includegraphics[width=0.95\textwidth]{Screenshot From 2026-01-01 14-57-31.png}
+  \end{center}
+  \caption{VPC IP-Adressen zuweisen durch DHCP}\label{fig:}
+\end{figure}
+
+\begin{figure}[H]
+  \begin{center}
+    \includegraphics[width=0.95\textwidth]{Screenshot From 2026-01-01 14-56-57.png}
+  \end{center}
+  \caption{Simulierte Netzwerktopologie}\label{fig:}
+\end{figure}
+
+\section{Sinn von VLANs}
+Durch VLANs wird es ermöglicht, unabhängig von der physischen Topologie Netzwerkteilnehmer zu gruppieren. Dadurch können Leistungen verbessert und die Netzwerksicherheit erhöht werden. 
+
+\section{Vorteile von DHCP}
+DHCP-Server können durch die Vergabe von IP-Adressen Fehler vermeiden. Außerdem können auch Gateways, DNS-Server und vieles mehr mitkonfiguriert werden.  
+
+\end{document}
+

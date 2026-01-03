@@ -1,0 +1,6 @@
+\babel@toc {ngerman}{}\relax 
+\contentsline {section}{\numberline {1}Interfaces hinzufügen}{2}{}%
+\contentsline {section}{\numberline {2}DHCP-Konfiguration anpassen}{2}{}%
+\contentsline {section}{\numberline {3}IP-Adressen durch DHCP zuweisen}{3}{}%
+\contentsline {section}{\numberline {4}Sinn von VLANs}{3}{}%
+\contentsline {section}{\numberline {5}Vorteile von DHCP}{4}{}%
