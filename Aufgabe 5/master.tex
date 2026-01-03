@@ -1,0 +1,149 @@
+\documentclass{article}
+\usepackage{graphicx}
+\usepackage[ngerman]{babel}
+\usepackage{float}
+\usepackage{amsmath}
+
+\title{\textbf{Proof of Work}\\[0.5em]\Large Aufgabe 5: SSH/Webconfig}
+
+\author{Samuel Findenig}
+\date{\today}
+
+\begin{document}
+  
+\maketitle
+\tableofcontents
+\newpage
+
+\section{Debian Server Installation, DHCP Konfiguration}
+\subsection{Installation}
+Der Installationsprozess ist ähnlich wie der des Routers (4a). Nach der Installation füge ich den Server in die Topologie der vorherigen Übungen hinzu (eth3). 
+\begin{figure}[H]
+  \begin{center}
+    \includegraphics[width=0.95\textwidth]{topologie.png}
+  \end{center}
+  \caption{Netzwerktopologie}\label{fig:}
+\end{figure}
+
+\subsection{Login}
+Als Superuser ist beim Boot grundsätzlich der Username und das Passwort \texttt{debian}. 
+
+\subsection{DHCP – Konfigurieren}
+Zum automatischen Zuweisen von IP-Adressen durch den DHCP-Server müssen in \texttt{/etc/network/interfaces} folgende Zeilen auskommentiert werden\dots
+\begin{verbatim}
+auto ens4
+iface ens4 inet dhcp
+\end{verbatim}
+Daraufhin muss die Netzwerkkonfiguration neu geladen werden (\texttt{systemctl restart networking}). Zur Kontrolle, ob die Konfiguration des DHCP-Servers erfolgreich war, kann die IP-Adresse mit (\texttt{ip addr}) angezeigt werden. In meinem Fall ist sie 192.168.3.35/24.
+\newpage
+
+\section{Lighttpd Installation}
+Um sicherzustellen, dass es bei der Installation keine Probleme mit veralteten Packages gibt, aktualisiere ich diese im Vorhinein\dots
+\begin{verbatim}
+sudo apt update && sudo apt upgrade
+\end{verbatim}
+
+Danach installiere ich per \textbf{apt Package-Manager} Lighttpd.
+\begin{verbatim}
+sudo apt install lighttpd
+\end{verbatim}
+
+\subsection{Funktionstest Lighttpd}
+Zum Testen, ob der Webserver funktioniert, kann \texttt{elinks} (\texttt{sudo apt install elinks}) verwendet werden. Um die Funktion des Webservers festzustellen, wird \texttt{elinks http://localhost} in die Konsole eingegeben, wobei ohne weitere Konfiguration eine Placeholder-Seite erscheinen soll.
+
+\begin{figure}[H]
+  \begin{center}
+    \includegraphics[width=0.95\textwidth]{elink.png}
+  \end{center}
+  \caption{Lighttpd Welcome Page in Elinks}\label{fig:}
+\end{figure}
+
+\section{Port Forward}
+Um von außerhalb des simulierten Netzwerks den Inhalt des Webservers zu sehen, muss die Firewall so konfiguriert werden, dass über die Public-IP-Adresse des Routers der Inhalt von 192.168.3.35:80 weitergeleitet wird.
+Dafür erstellen wir ein neues Redirect und ergänzen dieses der Firewall-Konfiguration (\texttt{/etc/config/firewall})
+\begin{verbatim}
+config redirect
+    option src          wan
+    option src_dport    80
+    option dest         ip
+    option dest_ip      192.168.3.35
+    option dest_port    80
+    option proto        tcp
+    option target       DNAT
+\end{verbatim}
+Danach muss die Firewall neu gestartet werden.
+Danach können wir über die Public-IP-Adresse (eth1 – ist mit der NAT verbunden) des Routers (\texttt{ip addr}) die Welcome Page aus 1.1 über den Browser außerhalb unseres Simulationsnetzwerks öffnen.
+
+\begin{figure}[H]
+  \begin{center}
+    \includegraphics[width=0.95\textwidth]{welcomepage.png}
+  \end{center}
+  \caption{Welcome Page im Browser}\label{fig:}
+\end{figure}
+
+\section{SSH – Aktivieren}
+Zum Aktivieren von SSH folgende Regel in die Firewall-Konfiguration ergänzen 
+\begin{verbatim}
+config rule
+    option src        wan
+    option dest_port  22
+    option proto      tcp
+    option target     ACCEPT
+\end{verbatim}
+und die Firewall neu starten.  
+
+\newpage
+\subsection{SSH per Pass. Auth}
+Die Dropbear-Konfiguration \texttt{/etc/config/dropbear} mit folgender Konfiguration ersetzen:
+\begin{verbatim}
+config dropbear
+    option Port             22
+    option PasswordAuth     on
+    option RootPasswordAuth on
+    option PubkeyAuth       on
+\end{verbatim}
+und diese neu starten (\texttt{/etc/init.d/dropbear restart}). Jetzt kann aus dem Netzwerk per SSH auf die Konsole des Routers zugegriffen werden (\texttt{ssh root@192.168.122.159}). 
+
+\begin{figure}[H]
+  \begin{center}
+    \includegraphics[width=0.95\textwidth]{ssh.png}
+  \end{center}
+  \caption{Erfolgreicher Zugriff per SSH (Pass Auth) auf den Router}\label{fig:}
+\end{figure}
+
+\subsection{SSH per Pubkey Auth}
+\subsubsection{SSH-Key generieren}
+Um einen SSH-Key auf dem Client zu generieren, wird \texttt{ssh-keygen} verwendet. Ich hänge hinten noch ein \texttt{-f ksn-gns3-openwrt} an, um meine vorhandenen SSH-Keys nicht zu überschreiben. Ich empfehle, kein Passwort zu setzen.
+
+\subsubsection{SSH-Key auf den Router kopieren}
+Zum Kopieren des SSH-Keys wird \texttt{ssh-copy-key} verwendet und als Argumente der Pfad zum Public-Key (falls mehrere vorhanden sind) sowie user@host des Routers angegeben. Also in meinem Fall \texttt{ssh-copy-key \textasciitilde/.ssh/ksn-gns3-openwrt.pub root@192.168.122.159}. SSH-Copy kopiert den key mit dem name authorized\_keys in das \texttt{\textasciitilde/.ssh} verzeichniss. Allerdings braucht Dropbear den key im \texttt{/etc/dropbear} verzeichnis, also verscheiben wir dies (\texttt{mv \textasciitilde/authorized\_keys /etc/dropbear}). 
+
+\subsubsection{Pass Auth deaktivieren}
+In der Dropbear-Konfiguration \texttt{PasswordAuth} und \texttt{RootPasswordAuth} auf \texttt{off} setzen. Jetzt kann auf den Router per SSH Pubkey Auth zugegriffen werden (\texttt{ssh root@192.168.122.159}).
+
+\begin{figure}[H]
+  \begin{center}
+    \includegraphics[width=0.95\textwidth]{pubkey.png}
+  \end{center}
+  \caption{Erfolgreicher Zugriff per SSH (Pubkey Auth) auf den Router}\label{fig:}
+\end{figure}
+
+\section{Theorie Fragen}
+\subsection{Warnung}
+Es ist kein Passwort für den Benutzer Root definiert. Dies ist im Betrieb mit SSH per Pubkey Auth nicht wirklich tragisch. Wenn aber SSH per Pass Auth aktiviert ist, kann sich jeder mit dem Router als Root verbinden. 
+
+\subsection{Benutzerverwaltung in Linux}
+In Linux unterscheidet man Benutzer in zwei Kategorien: den \textbf{Superuser}, 
+der die Funktion des Administrators übernimmt, und \textbf{normale Benutzer}, 
+die nur in ihrem eigenen Home-Verzeichnis 
+(\texttt{/home/username}, oder auch \texttt{\textasciitilde}) Schreibrechte haben.
+Normale Benutzer können ohne \texttt{sudo} (benötigt Passwort des Superusers) keine Software installieren oder Änderungen
+an Systemdateien und Verzeichnissen vornehmen.
+
+\subsection{Konsole starten ohne Root-Passwort}
+Es ist kein Problem, dass die Konsole des Routers ohne Passwort zugänglich ist, weil diese, wenn richtig konfiguriert (SSH Pubkey Auth), nur lokal von gewissen Personen erreichbar ist.
+
+\subsection{Password Auth deaktiviert, nur Pub/Priv Key Auth}
+Es ist üblich, SSH-Zugriff nur per Public/Private Key zu aktivieren, da dies bei weitem sicherer ist. Bei Public Keys ist es im Vergleich zu Passwörtern fast unmöglich, diese per Brute-Force herauszufinden. Passwörter können ebenfalls relativ einfach auf Hardware-Ebene mittels Keylogger abgegriffen werden. Durch Public/Private Keys können für einzelne Personen Zugänge erstellt und entzogen werden, ohne ein Passwort für alle neu zu setzen. Auch können Skripte und andere Dienstleister sich authentifizieren, ohne Passwörter speichern zu müssen. 
+\end{document}
+
