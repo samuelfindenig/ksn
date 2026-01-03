@@ -1,0 +1,100 @@
+\documentclass{article}
+\usepackage{graphicx}
+\usepackage[ngerman]{babel}
+\usepackage{float}
+\usepackage{amsmath}
+
+\title{\textbf{Proof of Work}\\[0.5em]\Large Aufgabe 4c: Mein individuelles Subnetz}
+
+\author{Samuel Findenig}
+\date{\today}
+
+\begin{document}
+  
+\maketitle
+\tableofcontents
+\newpage
+
+\section{Ändern der Bridge IP-Adresse}
+\subsection{CIDR (/ Endungen von IP-Adressen)}
+Durch das Classless Inter-Domain Routing ist es ein einfacher und effizienter Weg zum Darstellen von Netzmasken von IP-Adressen. Die Zahl nach dem / sagt aus, wie viele Bits von links nach rechts gesetzt sind. In unserem Fall mit /24 sind es die ersten 24 Bits:
+
+$$11111111.11111111.11111111.00000000 = 255.255.255.0$$
+
+\subsection{Konfigurieren der IP-Adresse}
+Zum Ändern der IP-Adressen auf 192.168.3.1/24
+verwenden wir folgende Befehle. \\
+
+\begin{verbatim}
+uci set network.lan.ipaddr='192.168.3.1'
+uci set network.lan.netmask='255.255.255.0'
+uci commit network
+\end{verbatim}
+
+Ersterer Befehl ist zur Konfiguration der IP-Adresse\\
+Zweiterer zur Konfiguration der Subnetzmaske\\
+Und der Letzte zum Speichern und Übernehmen der Änderungen
+
+\begin{figure}[H]
+  \begin{center}
+    \includegraphics[width=0.95\textwidth]{set.png}
+  \end{center}
+  \caption{Router Console - IP-Setzen}\label{fig:}
+\end{figure}
+
+\section{Pingen eines Computers vom Router}
+Ich pinge meinen Laptop mit der IP-Adresse 10.0.0.108 vom Router in GNS3 an. Der Computer, auf dem GNS3 läuft, hat die IP-Adresse 10.0.0.5. Der Ping funktioniert ohne Problem.
+
+\begin{figure}[H]
+  \begin{center}
+    \includegraphics[width=0.95\textwidth]{ping.png}
+  \end{center}
+  \caption{Router Konsole - PINGEN}\label{fig:}
+\end{figure}
+
+Wenn ich auf meinem Laptop wlan0 mit Wireshark capture, bestätigt sich dies. 
+
+\begin{figure}[H]
+  \begin{center}
+    \includegraphics[width=0.95\textwidth]{wirshark.png}
+  \end{center}
+  \caption{Wireshark - Capture wlan0}\label{fig:}
+\end{figure}
+
+\section{Router von VPC pingen}
+\begin{figure}[H]
+  \begin{center}
+    \includegraphics[width=0.95\textwidth]{Screenshot From 2026-01-01 12-46-08.png}
+  \end{center}
+  \caption{Setzen der IP des VPCs und erfolgreiches PINGEN des Routers}\label{fig:}
+\end{figure}
+
+\section{VPC vom Heimnetz pingen}
+\begin{figure}[H]
+  \begin{center}
+    \includegraphics[width=0.95\textwidth]{Screenshot From 2026-01-01 13-37-02.png}
+  \end{center}
+  \caption{FEHLGESCHLAGENER PING von VPC ins Heimnetzwerk}\label{fig:}
+\end{figure}
+
+PC1 kann meinen Laptop nicht erreichen, weil diese nicht im selben LAN liegen und kein Gateway konfiguriert ist.
+
+\subsection{Gateway des VPCs setzen}
+\begin{figure}[H]
+  \begin{center}
+    \includegraphics[width=0.95\textwidth]{Screenshot From 2026-01-01 13-35-07.png}
+  \end{center}
+  \caption{Setzen des Default-Gateways und erfolgreicher PING}\label{fig:}
+\end{figure}
+
+Die Pakete werden vom PC1 in einem Netzwerk zur Gateway/Router dieses Netzwerks gesendet. Dieser ändert die Sender-IP-Adresse von der von PC1 auf seine eigene öffentliche, speichert aber in einer NAT-Tabelle alle nötigen Informationen, damit beim Antworten alles wieder ans richtige Ziel kommt.  
+
+\section{Topologischer Aufbau - Erklärung, Skizze}
+\subsection{Erklärung}
+Über Ethernet0 sind die Geräte im lokalen Netzwerk verbunden. Ethernet1 ist mit der NAT verbunden, welche private IP-Adressen in öffentliche übersetzt.
+
+\subsection{Skizze}
+$$\text{VPC (PC1)} \to \text{Ethernet0 (eth0)} \to \text{Router} \to \text{Ethernet1 (eth1)/WAN} \to \text{NAT} $$
+
+\end{document}
+
