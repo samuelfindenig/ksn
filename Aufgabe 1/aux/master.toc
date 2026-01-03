@@ -1,0 +1,4 @@
+\babel@toc {ngerman}{}\relax 
+\contentsline {section}{\numberline {1}Namen und Consle-Autostart}{2}{}%
+\contentsline {section}{\numberline {2}Hilfe und IP-Config}{3}{}%
+\contentsline {section}{\numberline {3}Config - Speichern}{3}{}%
