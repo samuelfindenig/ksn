@@ -1,0 +1,6 @@
+\babel@toc {ngerman}{}\relax 
+\contentsline {section}{\numberline {1}Simulierte Topologien}{2}{}%
+\contentsline {section}{\numberline {2}Setzen der IPs und PING}{2}{}%
+\contentsline {section}{\numberline {3}Wireshark – Beobachtungen}{3}{}%
+\contentsline {subsection}{\numberline {3.1}Hub – PC3}{3}{}%
+\contentsline {subsection}{\numberline {3.2}Switch – PC3Kopie}{4}{}%

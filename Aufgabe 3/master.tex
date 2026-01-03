@@ -1,0 +1,47 @@
+\documentclass{article}
+\usepackage{graphicx}
+\usepackage[ngerman]{babel}
+\usepackage{float}
+
+\title{\textbf{Proof of Work}\\[0.5em]\Large Aufgabe 3: Hubs vs. Switches und Wireshark}
+
+\author{Samuel Findenig}
+\date{\today}
+
+\begin{document}
+  
+\maketitle
+\tableofcontents
+\newpage
+
+\section{Simulierte Topologien}
+\begin{figure}[H]
+  \begin{center}
+    \includegraphics[width=0.95\textwidth]{img/topologie.png}
+  \end{center}
+  \caption{Simulierte Topologien}\label{fig:}
+\end{figure}
+Aufbau der zu simulierenden Topologien so wie in der Aufgabenstellung mit Duplizieren beschrieben. Aktivieren der Interface-Labels durch den 4. Button von links in der Taskbar. Starten von Wireshark durch Rechtsklick auf die jeweilige Verbindung.
+
+\section{Setzen der IPs und PING}
+Setzen der IPs von PC1–3 mittels \texttt{ip 192.168.3.x}, Speichern der Einstellung mittels \texttt{save}. Duplizieren der Topologien, Austauschen des Hubs durch einen Switch. Starten der Simulation, Pingen von PC1 zu PC2 und PC1Kopie zu PC2Kopie mittels \texttt{ping 192.168.3.3}.
+
+\section{Wireshark – Beobachtungen}
+\subsection{Hub – PC3}
+\begin{figure}[H]
+  \begin{center}
+    \includegraphics[width=0.95\textwidth]{img/hup.png}
+  \end{center}
+  \caption{Wireshark Capture – Hub zu PC3}\label{fig:hub}
+\end{figure}
+Im oberen Wireshark-Capture von Hub zu PC3 sieht man, dass als Erstes alle VPCs an die Multicast-Adresse (\textbf{ff02::2}) einen ICMPv6 Router Solicitation Request schicken. Dieser fordert ein Router Advertisement an, durch welches sich Router in einem Netz ankündigen und Routing- sowie IP-Autoconfig-Informationen verbreiten. Danach wird ein ARP Gratuitous Request von jedem VPC dreimal an alle gebroadcastet, dadurch werden IP-Konflikte vermieden. Danach fragt schließlich PC1 über einen Broadcast, was die MAC-Adresse von 192.168.3.3 ist, um diesen dann pingen zu können, da dies auf Layer 2 passiert, aber die IPv4-Adressen auf Layer 3 sind. Dann Antwortet PC2 mit seiner MAC-Adresse und die Ping-Requests und Replies werden gesendet.
+
+\subsection{Switch – PC3Kopie}
+\begin{figure}[H]
+  \begin{center}
+    \includegraphics[width=0.95\textwidth]{img/switch.png}
+  \end{center}
+  \caption{Wireshark Capture – Switch zu PC3 Kopie}\label{fig:}
+\end{figure}
+Beim zweiten Capture wird ebenfalls als Erstes der ICMPv6 Router Solicitation und ARP Gratuitous Request gebroadcastet bzw. gemulticastet und dann der „Who has“-ARP-Request geschickt. In diesem Fall bekommt PC3Kopie allerdings keine Antwort, weil er nicht selbst davon betroffen ist. Auch der Ping wird vom Switch nur an PC2Kopie geschickt, weil diese Informationen für PC3Kopie irrelevant sind. Ein Hub ist „dumm wie Stroh“ und gibt einfach alles an alle weiter. Ein Switch hingegen leitet Pakete nur an ihren Empfänger weiter.
+\end{document}
