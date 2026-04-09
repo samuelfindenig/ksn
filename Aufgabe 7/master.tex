@@ -1,0 +1,75 @@
+\documentclass{article}
+\usepackage{graphicx}
+\usepackage[ngerman]{babel}
+\usepackage{float}
+\usepackage{amsmath}
+\usepackage{subcaption}
+
+\title{\textbf{Proof of Work}\\[0.5em]\Large Aufgabe 7: SSH Tunnel}
+\author{Samuel Findenig}
+\date{\today}
+
+\begin{document}
+  
+\maketitle
+\tableofcontents
+\newpage
+
+\section{Aufbau der Topologie}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{img/2026-02-03-135842_hyprshot.png}
+    \caption{Simulierte Netzwerktopologie}
+    \label{fig:topologie}
+\end{figure}
+
+\section{Router Konfigurieren}
+
+\subsection{IP - Setzen}
+Setzen der IP-Adresse und Netzmaske nach Anleitung aus dem PoW A4c, auf 192.168.9.193/26.
+
+\subsection{DHCP - Konfigurieren}
+Herausfinden der MAC des Debian Servers durch \texttt{ip addr} zum Erstellen eines neuen Hosts, damit der Debian Server immer die gleiche IP-Adresse (192.168.9.202) zugewiesen bekommt. Ergänzen des Hosts in \texttt{/etc/config/dhcp}
+
+\begin{verbatim}
+config host
+    option mac      '0c:18:6e:77:00:00'
+    option ip       '192.168.9.202'
+\end{verbatim}
+
+\section{SSH - Key Generieren und Kopieren}
+SSH - Key generieren und auf den Router kopieren, anhand der Anleitung im PoW A7. (Inklusive SSH - Password Auth aktivieren, Firewall bearbeiten, Password Auth deaktivieren und nur Publickey Auth).
+
+\newpage
+\section{Firewall für Port 2222 bearbeiten}
+Neue Regel für das Aktivieren des SSH-Tunnels der Firewall ergänzen.
+
+\begin{verbatim}
+config rule
+    option src          wan
+    option dest         lan
+    option dest_port    2222
+    option proto        tcp
+    option target       ACCEPT
+\end{verbatim}
+
+\section{Debian Konfigurieren}
+
+\subsection{Lighttpd Installieren}
+Installation von Lighttpd wie im PoW von Aufgabe 5 beschrieben.
+
+\subsection{SSHD Port Setzen}
+Setzen des sshd port auf 2222 in \texttt{/etc/ssh/sshd\_config}.
+
+\newpage
+\section{Testen}
+Um zu testen ob der Tunnel funktioniert bauen wir eine Verbindung auf. Diese wird durch \texttt{ssh -L 8080:192.168.9.202:80 root@192.168.122.211} erstellt. Das -L steht für local, 8080 ist der lokale Port, 192.168.9.202 ist die IP des Servers, 80 die des Webservers (http) und root@192.168.122.211 ist der User und Host des Routers.
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.95\textwidth]{img/2026-02-03-220823_hyprshot.png}
+    \caption{Erfolgreicher SSH - Tunnel}
+    \label{fig:ssh-tunnel}
+\end{figure}
+
+\end{document}

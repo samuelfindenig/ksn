@@ -1,0 +1,14 @@
+\babel@toc {ngerman}{}\relax 
+\contentsline {section}{\numberline {1}Aufbau der Netzwerktopologie}{2}{}%
+\contentsline {section}{\numberline {2}Router Konfiguration}{2}{}%
+\contentsline {subsection}{\numberline {2.1}IP-Setzen}{2}{}%
+\contentsline {subsection}{\numberline {2.2}Interface hinzufügen}{3}{}%
+\contentsline {subsection}{\numberline {2.3}DHCP – Konfigurieren}{3}{}%
+\contentsline {section}{\numberline {3}Debian Server DHCP Konfiguieren}{3}{}%
+\contentsline {subsection}{\numberline {3.1}Debuging}{3}{}%
+\contentsline {section}{\numberline {4}Lighttpd}{3}{}%
+\contentsline {section}{\numberline {5}Name Managment}{4}{}%
+\contentsline {subsection}{\numberline {5.1}Top Leval Domain}{4}{}%
+\contentsline {subsection}{\numberline {5.2}Static Route}{4}{}%
+\contentsline {subsection}{\numberline {5.3}Firewall}{5}{}%
+\contentsline {subsection}{\numberline {5.4}Testen}{6}{}%

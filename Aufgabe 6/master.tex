@@ -1,0 +1,169 @@
+\documentclass{article}
+
+\usepackage{graphicx}
+\usepackage[ngerman]{babel}
+\usepackage{float}
+\usepackage{amsmath}
+\usepackage{subcaption}
+
+\title{\textbf{Proof of Work}\\[0.5em]\Large Aufgabe 6: Netzwerk aufbauen nach Spec}
+
+\author{Samuel Findenig}
+\date{\today}
+
+\begin{document}
+  
+\maketitle
+\tableofcontents
+\newpage
+
+
+\section{Aufbau der Netzwerktopologie}
+Um mit einer NAT mehrere Router zu bedienen, brauchen wir einen Switch. Die restliche Topologie wird wie folgt verkabelt.
+
+\begin{figure}[H]
+  \begin{center}
+    \includegraphics[width=0.95\textwidth]{img/2026-01-21-151612_hyprshot.png}
+  \end{center}
+  \caption{Netzwerktopologie}
+  \label{fig:netzwerk}
+\end{figure}
+
+\section{Router Konfiguration}
+\subsection{IP-Setzen}
+
+Setzen der IP-Adressen und Netzmasken der Router. Nähere Beschreibung: PoW A4c.  Bei Router A wird die IP auf 192.168.8.1 und bei Router B auf  192.168.8.65 gesetzt. Mit \texttt{ip addr} kann unter dem Interface eth1 Public IP welcher von der NAT an die Router zugewissen bekommt angeschaut werden, bei Router A ist diese 192.168.122.125 und bei Router B 192.168.122.175 .
+
+\subsection{Interface hinzufügen}
+Ergänzen der Vehlenden Interfaces (eth2 und eth3) bei Router A und eth2 bei Router B wie im PoW von Aufgabe 4d Abschnitt 1 beschreiben. 
+\subsection{DHCP – Konfigurieren}
+Ändern des Startparameters in der LAN DHCP Config (\texttt{/etc/config/dhcp}) auf 2 und 60 sowohl bei Router A als auch B. Zwei, weill die erste Addresse die Netzaddrese und die zweite die IP des Routers ist. Und 60, weil auch die letze IP nicht verwendet werden kann (Broadcastaddresse) und wir insgesammt einen addressraum von 63 -3 haben.
+Funktionstest und Zuweisung der IP-Adressen für die VPCs.
+
+\begin{figure}[H]
+ \begin{subfigure}{0.48\textwidth}
+  \begin{center}
+    \includegraphics[width=0.95\textwidth]{img/2026-02-03-091124_hyprshot.png}
+  \end{center}
+  \caption{PC1 – Netzwerk A}
+  \label{fig:pc1}
+ \end{subfigure}
+ \hfill
+ \begin{subfigure}{0.48\textwidth}
+  \begin{center}
+    \includegraphics[width=0.95\textwidth]{img/2026-02-03-091132_hyprshot.png}
+  \end{center}
+  \caption{PC3 – Netzwerk B}
+  \label{fig:pc3}
+ \end{subfigure}
+ \caption{IP-Zuweisung per DHCP an VPCs}
+ \label{fig:dhcp}
+\end{figure}
+
+\section{Debian Server DHCP Konfiguieren}
+Beim Konfigeren von DHCP IP - Addressen zuweissung am Debian Server nach der beschreibung im PoW von Aufgabe 5, hat nicht Funktioniert. Weil das Interface ens4, nicht gefunden wurde. 
+\subsection{Debuging}
+Um herauszufinden, wie das LAN Intercace heißt, verwendete ich \texttt{ip addr}. Dieser zeigt beim zweiten Interface den Namen \textbf{enp2s0} an. Obwohl im GNS3 GUI das Interface ens3 heißt. Also konfiguriere ich DHCP mit enp2s0.
+
+
+\begin{verbatim}
+auto enp2s0
+iface enp2s0 inet dhcp
+\end{verbatim}
+im \texttt{/etc/network/interfaces}. Beim Netzwerkneustart (\texttt{systemctl restart networking}) funktioniert alles. Server A hat die IP: 192.168.8.13 und Server B, die IP: 192.168.8.71 . 
+
+
+
+\section{Lighttpd}
+Installation von Lighttpd wie im PoW von Aufgabe 5 beschreiben. Änden des Porst  (\texttt{/etc/lighttpd/lighttpd.conf}) auf 8080. 
+
+
+\begin{figure}[h]
+  \begin{center}
+    \includegraphics[width=0.95\textwidth]{img/2026-01-25-114218_hyprshot.png}
+  \end{center}
+  \caption{Erfolgreich Geänderter Port}\label{fig:}
+\end{figure}
+
+
+
+\section{Name Managment}
+\sugsection{Hosts Hinzufügen}
+Ergenänzen der zwei host in \texttt{/etc/hosts}
+
+\begin{verbatim}
+  192.168.8.13 server42.local
+  192.168.8.71 server33.local
+\end{verbatim}
+
+
+\subsection{Top Leval Domain}
+Standartmäßig ist die TLD beim OpenWrt Router auf .lan konfiguert. Dies kann unter der option local in der dnsmasq config (\texttt{/etc/config/dhcp}) auf \texttt{'/local/'} für .local geändert werden. 
+
+\subsection{Static Route}
+Damit jegliche Packete vom ersten Subnetz ins zweite und andersrum gelagen können, muss ein Statischer Route für Router A und B konfiguert werden. Diese werden in \texttt{/etc/config/network} ergänzt 
+
+\begin{verbatim}
+  # Router A
+  config route 'toRouterB'
+    option interface 'wan'
+    option target    '192.168.8.64/26' 
+    option gateway   '192.168.122.253'
+
+
+ # Router B
+  config route 'toRouterA'
+    option interface 'wan'
+    option target    '192.168.8.0/26' 
+    option gateway   '192.168.122.214'
+
+
+\end{verbatim}
+
+
+\noindent bei diesen Konfigurationen werden übers WAN alle Packte die Ins Subnetz 0 bzw 1 wollen an die richtige gateway weitergeleitet.
+
+\subsection{Firewall}
+Die Firewall beider Router muss so konfiguert werden, dass jeglicher Trafic vom jeweils anderm router (vom wan ins lan) zugelassen werden, aber nicht von außerhalb. Dazu wird folgende Regel der Firewall (\texttt{/etc/config/firewall}) ergänzt
+
+\begin{verbatim}
+ config forwarding                       
+        option sre      wan         
+        option dest     lan            
+                                   
+config rule                                  
+        option src      wan           
+        option dest     lan                         
+        option src_ip   192.168.122.175  # bei Router B 192.168.122.125  
+        option proto    all                 
+        option target   ACCEPT      
+                                                
+config rule                               
+        option src      wan                            
+        option dest     lan                   
+        option proto    all                  
+        option target   REJECT 
+
+\end{verbatim}
+
+
+\newpage
+\subsection{Testen}
+\begin{figure}[h]
+  \begin{center}
+    \includegraphics[width=0.95\textwidth]{img/2026-02-03-132019_hyprshot.png}
+  \end{center}
+  \caption{Ping von PC3 an Server 42 und 33}\label{fig:}
+\end{figure}
+\begin{figure}
+  \begin{center}
+    \includegraphics[width=0.95\textwidth]{img/2026-02-03-130619_hyprshot.png}
+  \end{center}
+  \caption{Server 33 - elinks http://server42.local:8080}\label{fig:}
+\end{figure}
+
+\end{document}
+
+
+
+

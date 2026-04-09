@@ -44,4 +44,8 @@ Im oberen Wireshark-Capture von Hub zu PC3 sieht man, dass als Erstes alle VPCs 
   \caption{Wireshark Capture – Switch zu PC3 Kopie}\label{fig:}
 \end{figure}
 Beim zweiten Capture wird ebenfalls als Erstes der ICMPv6 Router Solicitation und ARP Gratuitous Request gebroadcastet bzw. gemulticastet und dann der „Who has“-ARP-Request geschickt. In diesem Fall bekommt PC3Kopie allerdings keine Antwort, weil er nicht selbst davon betroffen ist. Auch der Ping wird vom Switch nur an PC2Kopie geschickt, weil diese Informationen für PC3Kopie irrelevant sind. Ein Hub ist „dumm wie Stroh“ und gibt einfach alles an alle weiter. Ein Switch hingegen leitet Pakete nur an ihren Empfänger weiter.
+
+
+
+
 \end{document}

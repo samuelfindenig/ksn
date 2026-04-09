@@ -1,0 +1,11 @@
+\babel@toc {ngerman}{}\relax 
+\contentsline {section}{\numberline {1}Aufbau der Topologie}{2}{}%
+\contentsline {section}{\numberline {2}Router Konfigurieren}{2}{}%
+\contentsline {subsection}{\numberline {2.1}IP - Setzen}{2}{}%
+\contentsline {subsection}{\numberline {2.2}DHCP - Konfigurieren}{2}{}%
+\contentsline {section}{\numberline {3}SSH - Key Generieren und Kopieren}{2}{}%
+\contentsline {section}{\numberline {4}Firewall für Port 2222 bearbeiten}{3}{}%
+\contentsline {section}{\numberline {5}Debian Konfigurieren}{3}{}%
+\contentsline {subsection}{\numberline {5.1}Lighttpd Installieren}{3}{}%
+\contentsline {subsection}{\numberline {5.2}SSHD Port Setzen}{3}{}%
+\contentsline {section}{\numberline {6}Testen}{4}{}%
